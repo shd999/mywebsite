@@ -11,8 +11,22 @@
  * Learn more at https://developers.cloudflare.com/workers/
  */
 
+import { getPostHog } from "./posthog";
+
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
-		return new Response("Hello World!");
+		const posthog = getPostHog(env, ctx);
+		try {
+			posthog?.logger.info("worker request handled", { http_method: request.method });
+			return new Response("Hello World!");
+		} catch (err) {
+			posthog?.logger.error("worker request failed", {
+				http_method: request.method,
+				error_name: err instanceof Error ? err.name : "UnknownError",
+			});
+			const distinctId = request.headers.get("X-POSTHOG-DISTINCT-ID") ?? crypto.randomUUID();
+			posthog?.captureException(err, { distinctId });
+			throw err;
+		}
 	},
 } satisfies ExportedHandler<Env>;
