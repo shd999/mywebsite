@@ -1,0 +1,23 @@
+/*
+ * Woodhead MRT cookie banner script, with PostHog added.
+ *
+ * Replaces the contents of the existing <script id="wmrt-ck-js"> on woodheadmrt.org.
+ * Changes from the live version:
+ *   - "Allow" now loads PostHog (EU Cloud) as well as Microsoft Clarity.
+ *   - "No thanks" now also stops PostHog if it had already loaded.
+ *   - The location tool and anything marked data-wmrt-private gets the
+ *     ph-no-capture class, so PostHog never records clicks or text inside it
+ *     (the same parts Clarity already masks).
+ *   - Session replay is switched off in PostHog.
+ * Nothing loads before a visitor clicks Allow, exactly as now.
+ * The banner wording must also change to name PostHog: see banner-text.html.
+ */
+(function(){var K='wmrt_clarity',ID='z8knthb4j6',PH='phc_skJA2x2tFKXviWPKvzvBqZSWv4R2dXjnZGr2Z5N74Waz',bar=document.getElementById('wmrt-ck'),hide=!1,loaded=!1;if(!bar)return;function get(){var v=null;try{v=localStorage.getItem(K)}catch(e){}if(!v){var m=document.cookie.match(/(?:^|; )wmrt_clarity=([^;]*)/);v=m?m[1]:null}return v}
+function set(v){try{localStorage.setItem(K,v)}catch(e){}document.cookie=K+'='+v+';path=/;max-age=15552000;SameSite=Lax;Secure'}
+function mask(){document.querySelectorAll('.wmrt-locate,.loc-row,.loc-note,[data-wmrt-private]').forEach(function(e){e.setAttribute('data-clarity-mask','true');e.classList.add('ph-no-capture')})}
+function posthogLoad(){!function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+window.posthog.init(PH,{api_host:'https://eu.i.posthog.com',defaults:'2026-08-30',disable_session_recording:!0})}
+function load(){if(loaded)return;loaded=!0;mask();(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src='https://www.clarity.ms/tag/'+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,'clarity','script',ID);window.clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'granted'});posthogLoad()}
+function place(){var s=document.querySelector('.grf-sticky'),h=0;if(s){var cs=getComputedStyle(s);if(cs.display!=='none'&&cs.visibility!=='hidden'&&cs.position==='fixed'&&s.offsetHeight)h=s.offsetHeight}bar.style.bottom=h+'px'}
+function show(){bar.hidden=!1;place()}
+addEventListener('resize',function(){if(!bar.hidden)place()});bar.querySelector('[data-ck=yes]').addEventListener('click',function(){set('yes');bar.hidden=!0;if(loaded&&window.posthog&&window.posthog.opt_in_capturing)window.posthog.opt_in_capturing();load()});bar.querySelector('[data-ck=no]').addEventListener('click',function(){set('no');bar.hidden=!0;if(loaded&&window.clarity){window.clarity('consentv2',{ad_Storage:'denied',analytics_Storage:'denied'});window.clarity('consent',!1)}if(loaded&&window.posthog&&window.posthog.opt_out_capturing)window.posthog.opt_out_capturing()});window.wmrtCookieChoice=function(){show();var b=bar.querySelector('[data-ck=yes]');if(b)b.focus()};var v=get();if(v==='yes')load();else if(v!=='no'&&!hide)show();})()
